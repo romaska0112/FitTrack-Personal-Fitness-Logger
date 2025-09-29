@@ -1,0 +1,74 @@
+import json
+from datetime import datetime
+
+FILE_NAME = "fitness_log.json"
+
+def load_logs():
+    try:
+        with open(FILE_NAME, "r") as f:
+            return json.load(f)
+    except FileNotFoundError:
+        return []
+
+def save_logs(logs):
+    with open(FILE_NAME, "w") as f:
+        json.dump(logs, f, indent=4)
+
+def add_workout(logs):
+    exercise = input("Enter exercise name: ").strip()
+    reps = input("Enter number of repetitions (or sets): ").strip()
+    weight = input("Enter weight used (kg or lbs, optional): ").strip()
+    date_str = input("Enter date (YYYY-MM-DD) or leave blank for today: ").strip()
+
+    if not date_str:
+        date_str = datetime.now().strftime("%Y-%m-%d")
+    else:
+        try:
+            datetime.strptime(date_str, "%Y-%m-%d")
+        except ValueError:
+            print("Invalid date format. Using today's date.")
+            date_str = datetime.now().strftime("%Y-%m-%d")
+
+    workout = {
+        "exercise": exercise,
+        "reps": reps,
+        "weight": weight,
+        "date": date_str
+    }
+    logs.append(workout)
+    print(f"✅ Logged: {exercise} on {date_str}")
+
+def view_logs(logs):
+    if not logs:
+        print("📭 No workouts logged yet.")
+        return
+
+    print("\n📋 Your Workout Log:")
+    for i, log in enumerate(logs, 1):
+        weight_str = f", Weight: {log['weight']}" if log['weight'] else ""
+        print(f"{i}. {log['date']}: {log['exercise']} - Reps/Sets: {log['reps']}{weight_str}")
+
+def main():
+    logs = load_logs()
+
+    while True:
+        print("\n=== FitTrack – Personal Fitness Logger ===")
+        print("1 - Add workout")
+        print("2 - View workout log")
+        print("3 - Exit")
+
+        choice = input("Choose an option: ").strip()
+
+        if choice == "1":
+            add_workout(logs)
+            save_logs(logs)
+        elif choice == "2":
+            view_logs(logs)
+        elif choice == "3":
+            print("👋 Keep pushing your limits! Goodbye!")
+            break
+        else:
+            print("❌ Invalid option. Try again.")
+
+if __name__ == "__main__":
+    main()
